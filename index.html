@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<!-- saved from url=(0135)file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#hero -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PE &amp; Context Engineering — AI 系统设计知识图谱</title>
+<style>
+/* ============================================
+   0. CSS Variables & Reset
+   ============================================ */
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: rgba(17, 24, 39, 0.6);
+  --bg-glass: rgba(255,255,255,0.04);
+  --border-glass: rgba(255,255,255,0.08);
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #8b5cf6;
+  --accent-pink: #ec4899;
+  --accent-green: #10b981;
+  --accent-orange: #f59e0b;
+  --accent-red: #ef4444;
+  --glow-blue: rgba(59,130,246,0.15);
+  --glow-purple: rgba(139,92,246,0.15);
+  --glow-cyan: rgba(6,182,212,0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-glow: 0 0 40px rgba(59,130,246,0.08);
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+/* ============================================
+   1. Navigation
+   ============================================ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  backdrop-filter: blur(20px) saturate(1.2);
+  background: rgba(10,14,26,0.85);
+  border-bottom: 1px solid var(--border-glass);
+  transition: var(--transition);
+}
+
+.nav-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 56px;
+}
+
+.nav-logo {
+  font-size: 14px; font-weight: 600;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
+}
+
+.nav-links {
+  display: flex; gap: 4px;
+  list-style: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: var(--transition);
+  position: relative;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text-primary);
+  background: var(--bg-glass);
+}
+
+.nav-links a.active::after {
+  content: '';
+  position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 2px;
+  background: var(--accent-blue);
+  border-radius: 1px;
+}
+
+/* ============================================
+   2. Sections base
+   ============================================ */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 24px 60px;
+}
+
+.section-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.section-label::before {
+  content: ''; display: block;
+  width: 20px; height: 1px;
+  background: var(--accent-cyan);
+}
+
+.section-title {
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 15px;
+  max-width: 640px;
+  margin-bottom: 48px;
+}
+
+/* ============================================
+   3. Hero
+   ============================================ */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated background grid */
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59,130,246,0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,92,246,0.08), transparent),
+    radial-gradient(ellipse 50% 30% at 20% 60%, rgba(6,182,212,0.06), transparent);
+  z-index: 0;
+}
+
+.hero-grid {
+  position: absolute; inset: 0; z-index: 0;
+  opacity: 0.25;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent);
+}
+
+/* Floating particles */
+.particles {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 3px; height: 3px;
+  background: var(--accent-cyan);
+  border-radius: 50%;
+  opacity: 0;
+  animation: particleFloat linear infinite;
+}
+
+@keyframes particleFloat {
+  0% { opacity: 0; transform: translateY(100vh) scale(0); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+}
+
+.hero-content { position: relative; z-index: 1; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  font-size: 12px; color: var(--accent-cyan);
+  margin-bottom: 32px;
+  backdrop-filter: blur(10px);
+}
+
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hero h1 {
+  font-size: clamp(32px, 6vw, 56px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  letter-spacing: -0.5px;
+}
+
+.hero h1 .gradient-text {
+  background: linear-gradient(135deg, #60a5fa, #a78bfa, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.hero-desc {
+  font-size: clamp(15px, 2vw, 17px);
+  color: var(--text-secondary);
+  max-width: 600px; margin: 0 auto 40px;
+  line-height: 1.8;
+}
+
+/* Hero insight tags */
+.hero-tags {
+  display: flex; flex-wrap: wrap;
+  gap: 10px; justify-content: center;
+  max-width: 700px; margin: 0 auto;
+}
+
+.hero-tag {
+  padding: 8px 18px;
+  border-radius: 10px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: default;
+  transition: var(--transition);
+}
+
+.hero-tag:hover {
+  border-color: rgba(139,92,246,0.3);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(139,92,246,0.1);
+}
+
+.hero-tag strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ============================================
+   4. Concept Cards Grid
+   ============================================ */
+.concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.concept-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.concept-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--card-accent, var(--accent-blue)), transparent);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.concept-card:hover {
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glow);
+}
+
+.concept-card:hover::before { opacity: 1; }
+
+.concept-card .c-icon {
+  font-size: 20px; margin-bottom: 10px;
+}
+
+.concept-card h3 {
+  font-size: 14px; font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.concept-card .c-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(59,130,246,0.12);
+  color: var(--accent-blue);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.concept-card .c-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.concept-card .c-detail {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-glass);
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.concept-card.expanded .c-detail { display: block; }
+
+/* ============================================
+   5. Comparison Section
+   ============================================ */
+.compare-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.compare-col {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+}
+
+.compare-col:first-child {
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  border-right: none;
+}
+
+.compare-col:last-child {
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+.compare-header {
+  padding: 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.compare-header h3 {
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.compare-header.pe h3 { color: var(--accent-blue); }
+.compare-header.ce h3 { color: var(--accent-purple); }
+
+.compare-header p {
+  font-size: 12px; color: var(--text-muted);
+}
+
+.compare-rows { padding: 0; }
+
+.compare-row {
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.compare-row:last-child { border-bottom: none; }
+
+.compare-row .row-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.compare-row .row-val {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.compare-summary {
+  text-align: center;
+  padding: 24px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+}
+
+.compare-summary p {
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.compare-summary span.pe-hl { color: var(--accent-blue); }
+.compare-summary span.ce-hl { color: var(--accent-purple); }
+
+/* ============================================
+   6. Workflow / Pipeline
+   ============================================ */
+.workflow-pipeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  overflow-x: auto;
+  padding: 20px 0 40px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wf-node {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.wf-node-box {
+  width: 130px;
+  padding: 16px 12px;
+  text-align: center;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+  position: relative;
+  z-index: 1;
+}
+
+.wf-node:hover .wf-node-box,
+.wf-node.active .wf-node-box {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(6,182,212,0.15);
+}
+
+.wf-node.active .wf-node-box {
+  background: rgba(6,182,212,0.08);
+}
+
+.wf-node-box .wf-icon { font-size: 22px; margin-bottom: 8px; }
+.wf-node-box .wf-label { font-size: 11.5px; font-weight: 600; line-height: 1.4; }
+
+.wf-arrow {
+  flex: 0 0 auto;
+  display: flex; align-items: center;
+  padding: 0 4px;
+  color: var(--text-muted);
+  font-size: 18px;
+  margin-top: 28px;
+}
+
+.wf-detail-panel {
+  margin-top: 24px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: none;
+  animation: fadeSlideUp 0.3s ease;
+}
+
+.wf-detail-panel.visible { display: block; }
+
+.wf-detail-panel h4 {
+  font-size: 16px; font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--accent-cyan);
+}
+
+.wf-detail-panel p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.wf-detail-panel .wf-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 12px;
+}
+
+.wf-detail-panel .wf-tag-item {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(6,182,212,0.1);
+  color: var(--accent-cyan);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   7. Principles / Best Practices
+   ============================================ */
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.principle-card {
+  display: flex; gap: 16px;
+  padding: 20px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.principle-card:hover {
+  border-color: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+
+.principle-num {
+  flex: 0 0 auto;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  background: rgba(59,130,246,0.1);
+  color: var(--accent-blue);
+  font-size: 13px; font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.principle-body h4 {
+  font-size: 14px; font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.principle-body p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ============================================
+   8. Four Quadrants
+   ============================================ */
+.quadrant-matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 800px;
+  margin: 0 auto 32px;
+  position: relative;
+}
+
+/* Axis labels */
+.quadrant-matrix::before {
+  content: 'AI 知道 →';
+  position: absolute;
+  top: -28px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.q-cell {
+  padding: 24px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.q-cell:hover {
+  border-color: rgba(255,255,255,0.15);
+  transform: scale(1.01);
+}
+
+.q-cell.active {
+  border-color: var(--q-color);
+  box-shadow: 0 0 30px var(--q-glow);
+}
+
+.q-cell .q-num {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--q-color);
+  margin-bottom: 8px;
+}
+
+.q-cell h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.q-cell .q-strategy {
+  font-size: 12px;
+  color: var(--accent-green);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.q-cell .q-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.q-cell .q-scenes {
+  margin-top: 10px;
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+
+.q-cell .q-scene-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-muted);
+}
+
+.q1 { --q-color: var(--accent-green); --q-glow: rgba(16,185,129,0.1); }
+.q2 { --q-color: var(--accent-orange); --q-glow: rgba(245,158,11,0.1); }
+.q3 { --q-color: var(--accent-blue); --q-glow: rgba(59,130,246,0.1); }
+.q4 { --q-color: var(--accent-red); --q-glow: rgba(239,68,68,0.1); }
+
+.quadrant-axis-labels {
+  display: flex; justify-content: space-between;
+  max-width: 800px; margin: -24px auto 32px;
+  font-size: 11px; color: var(--text-muted);
+}
+
+/* ============================================
+   9. Cases
+   ============================================ */
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.case-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  transition: var(--transition);
+}
+
+.case-card:hover {
+  border-color: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+
+.case-card .case-icon { font-size: 24px; margin-bottom: 12px; }
+
+.case-card h4 {
+  font-size: 15px; font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.case-card .case-focus {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.case-card .case-focus.pe-focus {
+  background: rgba(59,130,246,0.12); color: var(--accent-blue);
+}
+
+.case-card .case-focus.ce-focus {
+  background: rgba(139,92,246,0.12); color: var(--accent-purple);
+}
+
+.case-card .case-focus.both-focus {
+  background: rgba(236,72,153,0.12); color: var(--accent-pink);
+}
+
+.case-card .case-body {
+  font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.case-card .case-pitfall {
+  font-size: 11.5px;
+  padding: 8px 12px;
+  background: rgba(239,68,68,0.06);
+  border-left: 2px solid var(--accent-red);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.case-card .case-takeaway {
+  font-size: 12px; color: var(--accent-green);
+  font-weight: 500;
+}
+
+/* ============================================
+   10. Interactive / Quiz
+   ============================================ */
+.interactive-area {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.quiz-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 20px;
+}
+
+.quiz-card h4 {
+  font-size: 15px; font-weight: 600;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.quiz-options {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 16px;
+}
+
+.quiz-opt {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+  font-family: inherit;
+}
+
+.quiz-opt:hover {
+  border-color: rgba(255,255,255,0.15);
+  color: var(--text-primary);
+}
+
+.quiz-opt.correct {
+  border-color: var(--accent-green);
+  background: rgba(16,185,129,0.08);
+  color: var(--accent-green);
+}
+
+.quiz-opt.wrong {
+  border-color: var(--accent-red);
+  background: rgba(239,68,68,0.08);
+  color: var(--accent-red);
+}
+
+.quiz-explanation {
+  display: none;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  padding: 12px 16px;
+  background: rgba(16,185,129,0.05);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--accent-green);
+}
+
+.quiz-explanation.visible { display: block; }
+
+/* Scenario Analyzer */
+.analyzer {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+}
+
+.analyzer h4 {
+  font-size: 15px; font-weight: 600; margin-bottom: 8px;
+}
+
+.analyzer .a-desc {
+  font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px;
+}
+
+.analyzer-input-wrap {
+  display: flex; gap: 8px; margin-bottom: 16px;
+}
+
+.analyzer-input {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass);
+  background: rgba(0,0,0,0.3);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: var(--transition);
+}
+
+.analyzer-input:focus { border-color: var(--accent-purple); }
+.analyzer-input::placeholder { color: var(--text-muted); }
+
+.analyzer-btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.analyzer-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+.analyzer-result {
+  display: none;
+  padding: 16px;
+  background: rgba(139,92,246,0.06);
+  border: 1px solid rgba(139,92,246,0.15);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  animation: fadeSlideUp 0.3s ease;
+}
+
+.analyzer-result.visible { display: block; }
+.analyzer-result strong { color: var(--text-primary); }
+
+/* Context vs Prompt compare demo */
+.context-demo {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 20px;
+}
+
+.demo-tabs {
+  display: flex; gap: 4px; margin-bottom: 20px;
+}
+
+.demo-tab {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border-glass);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px; font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.demo-tab.active {
+  background: rgba(59,130,246,0.1);
+  border-color: rgba(59,130,246,0.3);
+  color: var(--accent-blue);
+}
+
+.demo-content {
+  display: none;
+  animation: fadeSlideUp 0.3s ease;
+}
+
+.demo-content.visible { display: block; }
+
+.demo-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 16px;
+  background: rgba(0,0,0,0.4);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+}
+
+.demo-code .code-comment { color: var(--text-muted); }
+.demo-code .code-key { color: var(--accent-cyan); }
+.demo-code .code-str { color: var(--accent-green); }
+.demo-code .code-hl { color: var(--accent-orange); font-weight: 600; }
+
+.demo-result {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.demo-result.good {
+  background: rgba(16,185,129,0.06);
+  border-left: 2px solid var(--accent-green);
+  color: var(--text-secondary);
+}
+
+.demo-result.bad {
+  background: rgba(239,68,68,0.06);
+  border-left: 2px solid var(--accent-red);
+  color: var(--text-secondary);
+}
+
+.demo-result-label {
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.demo-result.good .demo-result-label { color: var(--accent-green); }
+.demo-result.bad .demo-result-label { color: var(--accent-red); }
+
+/* ============================================
+   11. Summary / Footer
+   ============================================ */
+.summary-section {
+  text-align: center;
+  padding: 100px 24px 80px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.summary-cards {
+  display: flex; flex-direction: column;
+  gap: 12px; margin-bottom: 40px;
+  text-align: left;
+}
+
+.summary-card {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 16px 20px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+}
+
+.summary-card .s-icon {
+  flex: 0 0 auto;
+  font-size: 20px; margin-top: 2px;
+}
+
+.summary-card .s-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.summary-card .s-text strong {
+  color: var(--text-primary);
+}
+
+.summary-final {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 40px;
+}
+
+.summary-final strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.footer {
+  text-align: center;
+  padding: 40px 24px;
+  border-top: 1px solid var(--border-glass);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ============================================
+   12. Animations on scroll
+   ============================================ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================
+   13. Tooltip
+   ============================================ */
+.tooltip-trigger {
+  position: relative;
+  border-bottom: 1px dashed var(--text-muted);
+  cursor: help;
+}
+
+.tooltip-trigger:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-glass);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+  animation: fadeSlideUp 0.2s ease;
+}
+
+/* ============================================
+   14. Responsive
+   ============================================ */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .compare-container { grid-template-columns: 1fr; }
+  .compare-col:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-right: 1px solid var(--border-glass); }
+  .compare-col:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .quadrant-matrix { grid-template-columns: 1fr; }
+  .workflow-pipeline { padding-bottom: 20px; }
+  .concepts-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .principles-grid { grid-template-columns: 1fr; }
+  .analyzer-input-wrap { flex-direction: column; }
+  .section { padding: 80px 16px 40px; }
+}
+
+/* ============================================
+   15. Six-Elements Visual
+   ============================================ */
+.six-elements {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 640px) {
+  .six-elements { grid-template-columns: repeat(2, 1fr); }
+}
+
+.elem-card {
+  text-align: center;
+  padding: 20px 12px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.elem-card:hover {
+  border-color: var(--elem-color, var(--accent-blue));
+  box-shadow: 0 0 20px var(--elem-glow, rgba(59,130,246,0.08));
+}
+
+.elem-card .elem-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.elem-card .elem-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--elem-color, var(--accent-blue));
+}
+
+.elem-card .elem-en {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+}
+
+.elem-card .elem-tip {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Context Layers visual */
+.context-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 600px;
+  margin: 0 auto 32px;
+}
+
+.ctx-layer {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  transition: var(--transition);
+  cursor: default;
+}
+
+.ctx-layer:hover {
+  border-color: var(--layer-color);
+  transform: translateX(4px);
+}
+
+.ctx-layer .layer-bar {
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--layer-color);
+  flex: 0 0 auto;
+}
+
+.ctx-layer .layer-name {
+  font-size: 13px; font-weight: 600;
+  color: var(--layer-color);
+  min-width: 80px;
+}
+
+.ctx-layer .layer-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ctx-layer .layer-stability {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================
+     Navigation
+     ========================================== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">PE × Context Engineering</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#hero" class="active">首页</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#concepts" class="">核心概念</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#compare" class="">PE vs CE</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#workflow" class="">系统流程</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#quadrants" class="">四象限</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#principles" class="">设计法则</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#cases" class="">案例</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#interactive">互动学习</a></li>
+      <li><a href="file:///Users/chen/Desktop/%E7%AC%94%E8%AE%B0%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B4%E7%90%86/PE+Context%E5%B7%A5%E7%A8%8B/index.html#summary" class="">总结</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ==========================================
+     Hero
+     ========================================== -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="particles" id="particles"><div class="particle" style="left: 56.4669%; animation-duration: 11.9604s; animation-delay: 3.9669s; background: rgb(6, 182, 212); height: 3.41195px; width: 3.41195px;"></div><div class="particle" style="left: 76.3871%; animation-duration: 9.29269s; animation-delay: 3.19469s; background: rgb(59, 130, 246); height: 3.02745px; width: 3.02745px;"></div><div class="particle" style="left: 39.1269%; animation-duration: 8.81941s; animation-delay: 9.08835s; background: rgb(139, 92, 246); height: 3.77421px; width: 3.77421px;"></div><div class="particle" style="left: 62.2706%; animation-duration: 8.64403s; animation-delay: 9.16187s; background: rgb(59, 130, 246); height: 3.48569px; width: 3.48569px;"></div><div class="particle" style="left: 66.9888%; animation-duration: 15.7069s; animation-delay: 5.50978s; background: rgb(139, 92, 246); height: 2.85936px; width: 2.85936px;"></div><div class="particle" style="left: 36.7851%; animation-duration: 13.174s; animation-delay: 7.69076s; background: rgb(6, 182, 212); height: 3.48762px; width: 3.48762px;"></div><div class="particle" style="left: 93.5744%; animation-duration: 11.0318s; animation-delay: 0.371943s; background: rgb(59, 130, 246); height: 2.85px; width: 2.85px;"></div><div class="particle" style="left: 17.5533%; animation-duration: 11.562s; animation-delay: 8.77667s; background: rgb(16, 185, 129); height: 2.80455px; width: 2.80455px;"></div><div class="particle" style="left: 15.3025%; animation-duration: 8.54015s; animation-delay: 2.90252s; background: rgb(6, 182, 212); height: 2.96414px; width: 2.96414px;"></div><div class="particle" style="left: 74.4002%; animation-duration: 17.0718s; animation-delay: 2.10574s; background: rgb(16, 185, 129); height: 3.52237px; width: 3.52237px;"></div><div class="particle" style="left: 27.3726%; animation-duration: 17.6227s; animation-delay: 8.33878s; background: rgb(16, 185, 129); height: 3.63301px; width: 3.63301px;"></div><div class="particle" style="left: 11.1287%; animation-duration: 8.69759s; animation-delay: 1.5257s; background: rgb(16, 185, 129); height: 2.03436px; width: 2.03436px;"></div><div class="particle" style="left: 1.54347%; animation-duration: 9.9422s; animation-delay: 2.45856s; background: rgb(139, 92, 246); height: 3.39996px; width: 3.39996px;"></div><div class="particle" style="left: 79.0613%; animation-duration: 8.10544s; animation-delay: 6.52621s; background: rgb(139, 92, 246); height: 3.54468px; width: 3.54468px;"></div><div class="particle" style="left: 56.9808%; animation-duration: 13.5792s; animation-delay: 4.43095s; background: rgb(139, 92, 246); height: 3.486px; width: 3.486px;"></div><div class="particle" style="left: 60.3279%; animation-duration: 10.7795s; animation-delay: 3.79444s; background: rgb(139, 92, 246); height: 3.185px; width: 3.185px;"></div><div class="particle" style="left: 60.8565%; animation-duration: 8.21166s; animation-delay: 8.0815s; background: rgb(139, 92, 246); height: 2.74329px; width: 2.74329px;"></div><div class="particle" style="left: 12.6806%; animation-duration: 19.5115s; animation-delay: 2.9239s; background: rgb(139, 92, 246); height: 2.3125px; width: 2.3125px;"></div><div class="particle" style="left: 33.7017%; animation-duration: 16.4557s; animation-delay: 9.81447s; background: rgb(139, 92, 246); height: 2.25411px; width: 2.25411px;"></div><div class="particle" style="left: 74.5256%; animation-duration: 15.9207s; animation-delay: 3.29259s; background: rgb(16, 185, 129); height: 3.88968px; width: 3.88968px;"></div><div class="particle" style="left: 81.5964%; animation-duration: 17.4967s; animation-delay: 1.36669s; background: rgb(59, 130, 246); height: 2.01405px; width: 2.01405px;"></div><div class="particle" style="left: 38.6899%; animation-duration: 10.8682s; animation-delay: 6.40664s; background: rgb(59, 130, 246); height: 2.46456px; width: 2.46456px;"></div><div class="particle" style="left: 18.7209%; animation-duration: 9.48515s; animation-delay: 4.80586s; background: rgb(16, 185, 129); height: 3.60628px; width: 3.60628px;"></div><div class="particle" style="left: 81.2177%; animation-duration: 17.0586s; animation-delay: 6.33574s; background: rgb(59, 130, 246); height: 2.99104px; width: 2.99104px;"></div><div class="particle" style="left: 47.5683%; animation-duration: 11.4554s; animation-delay: 8.1916s; background: rgb(59, 130, 246); height: 3.1613px; width: 3.1613px;"></div><div class="particle" style="left: 73.3586%; animation-duration: 15.4653s; animation-delay: 1.9031s; background: rgb(59, 130, 246); height: 3.87724px; width: 3.87724px;"></div><div class="particle" style="left: 1.11621%; animation-duration: 19.9796s; animation-delay: 1.54324s; background: rgb(6, 182, 212); height: 2.96805px; width: 2.96805px;"></div><div class="particle" style="left: 23.0212%; animation-duration: 16.5428s; animation-delay: 9.19765s; background: rgb(139, 92, 246); height: 3.30031px; width: 3.30031px;"></div><div class="particle" style="left: 16.7712%; animation-duration: 16.1321s; animation-delay: 3.39427s; background: rgb(6, 182, 212); height: 3.19249px; width: 3.19249px;"></div><div class="particle" style="left: 69.4387%; animation-duration: 19.3747s; animation-delay: 5.45667s; background: rgb(139, 92, 246); height: 3.99903px; width: 3.99903px;"></div></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      面向 AI 产品经理的知识图谱
+    </div>
+    <h1>
+      <span class="gradient-text">Prompt Engineering</span><br>
+      &amp; Context Engineering
+    </h1>
+    <p class="hero-desc">
+      从模型原理到系统设计，从单条提示词到完整上下文工程。<br>
+      不是学会"跟 AI 说话"，而是学会"给 AI 系统写规格"。
+    </p>
+    <div class="hero-tags">
+      <div class="hero-tag"><strong>模型不思考</strong>，只预测</div>
+      <div class="hero-tag">Prompt = <strong>概率空间的方向盘</strong></div>
+      <div class="hero-tag">Context ≠ Prompt，<strong>位置即权重</strong></div>
+      <div class="hero-tag">写 Prompt 是<strong>产品决策</strong>，不是聊天</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     Core Concepts
+     ========================================== -->
+<section class="section" id="concepts">
+  <div class="fade-in visible">
+    <div class="section-label">Core Concepts</div>
+    <h2 class="section-title">核心概念总览</h2>
+    <p class="section-subtitle">点击卡片查看详细说明。从 Token 到 Agent，构建你的 AI 系统认知地图。</p>
+  </div>
+  <div class="concepts-grid fade-in visible" id="conceptsGrid">
+    <div class="concept-card expanded" style="--card-accent: #3b82f6;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🔤</div>
+      <span class="c-tag" style="background: #3b82f618; color: #3b82f6;">基础概念</span>
+      <h3>Token</h3>
+      <div class="c-desc">模型处理文本的最小单元，不是字，是切分后的信息片段。</div>
+      <div class="c-detail">所有文本先经 Tokenizer 切割成 Token 序列再转为数字 ID。中文 1 字 ≈ 1-2 Token，英文 1 词 ≈ 1.3 Token。模型的能力上限、对话长度、成本都以 Token 计量。</div>
+    </div>
+  
+    <div class="concept-card expanded" style="--card-accent: #8b5cf6;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🎰</div>
+      <span class="c-tag" style="background: #8b5cf618; color: #8b5cf6;">LLM 本质</span>
+      <h3>概率预测</h3>
+      <div class="c-desc">模型做的唯一一件事：预测下一个最可能出现的 Token。</div>
+      <div class="c-detail">自回归语言建模（Autoregressive LM）：给定输入序列，计算下一个 Token 的概率分布，采样输出，循环往复。模型不是在"思考"，是在"预测"。</div>
+    </div>
+  
+    <div class="concept-card expanded" style="--card-accent: #f59e0b;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🌡️</div>
+      <span class="c-tag" style="background: #f59e0b18; color: #f59e0b;">参数调控</span>
+      <h3>Temperature</h3>
+      <div class="c-desc">控制输出随机性的旋钮。低=保守精确，高=发散创意。</div>
+      <div class="c-detail">Temperature &lt; 1 使概率分布变尖锐（高概率 Token 更突出），&gt; 1 使分布变平坦。这是产品配置参数：客服用 0-0.3，创意写作用 0.7-1.0。</div>
+    </div>
+  
+    <div class="concept-card expanded" style="--card-accent: #06b6d4;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">📝</div>
+      <span class="c-tag" style="background: #06b6d418; color: #06b6d4;">PE 核心</span>
+      <h3>Prompt</h3>
+      <div class="c-desc">给模型的上下文激活器。每个字都在缩小输出的可能空间。</div>
+      <div class="c-detail">从模型视角看，Prompt 就是 Context Window 里的输入。每增加一个约束条件就在调整输出的概率分布。Prompt 是方向盘，不是发动机。</div>
+    </div>
+  
+    <div class="concept-card expanded" style="--card-accent: #ec4899;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🏛️</div>
+      <span class="c-tag" style="background: #ec489918; color: #ec4899;">产品核心</span>
+      <h3>System Prompt</h3>
+      <div class="c-desc">产品方写给模型的"员工手册"，用户看不见但始终生效。</div>
+      <div class="c-detail">对应 API 中 role: "system"，定义角色、约束行为、设定输出规范。它是 AI 产品的"人格载体"，写得好不好直接决定用户体验上限。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #10b981;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🪄</div>
+      <span class="c-tag" style="background: #10b98118; color: #10b981;">精细控制</span>
+      <h3>Pre-fill</h3>
+      <div class="c-desc">在模型"开口"前先帮它说半句话，它会顺着往下说。</div>
+      <div class="c-detail">在 assistant 位置预填内容（如 "{"），强制模型从这个开头继续生成。常用于保证纯 JSON 输出、跳过客套开场白。Claude API 原生支持。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #3b82f6;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">📚</div>
+      <span class="c-tag" style="background: #3b82f618; color: #3b82f6;">Few-shot</span>
+      <h3>ICL 示例学习</h3>
+      <div class="c-desc">给几个输入-输出示例，模型就能学会新任务，无需微调。</div>
+      <div class="c-detail">In-Context Learning 分为 Zero/One/Few-shot。示例质量 &gt; 数量，3 个好示例胜过 10 个模糊示例。是最轻量的"行为调教"手段。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #8b5cf6;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🔗</div>
+      <span class="c-tag" style="background: #8b5cf618; color: #8b5cf6;">推理增强</span>
+      <h3>CoT 思维链</h3>
+      <div class="c-desc">让模型先写出推理过程再给结论，"写出来"本身就在帮它推理。</div>
+      <div class="c-detail">"请一步步思考"就能触发。适合复杂判断、方案评估、风险识别。不适合简单事实查询和创意写作（会限制发散）。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #ef4444;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">📦</div>
+      <span class="c-tag" style="background: #ef444418; color: #ef4444;">硬约束</span>
+      <h3>Context Window</h3>
+      <div class="c-desc">模型单次能"看到"的最大 Token 数。超出就会静默失忆。</div>
+      <div class="c-detail">GPT-4o 128K, Claude 3.5 200K, Gemini 1.5 Pro 1M。超出上限模型不报错，会悄悄丢弃最早内容。这是产品设计必须纳入的硬约束。</div>
+    </div>
+  
+    <div class="concept-card expanded" style="--card-accent: #06b6d4;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🔍</div>
+      <span class="c-tag" style="background: #06b6d418; color: #06b6d4;">Context 工程</span>
+      <h3>RAG 检索增强</h3>
+      <div class="c-desc">先从知识库检索相关内容，再注入 Context，弥补模型知识盲区。</div>
+      <div class="c-detail">Retrieval-Augmented Generation：解决"我知道、AI 不知道"象限的核心技术。检索不是越多越好，噪音会稀释关键信息。</div>
+    </div>
+  
+    <div class="concept-card expanded" style="--card-accent: #f59e0b;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🧠</div>
+      <span class="c-tag" style="background: #f59e0b18; color: #f59e0b;">持久化</span>
+      <h3>Memory 记忆</h3>
+      <div class="c-desc">在 Context Window 之外维护持久存储，让 AI 跨对话记住信息。</div>
+      <div class="c-detail">解决 Context 有限的根本性问题。让 AI 记住用户偏好、历史交互、长期背景。是 Agent 系统的核心基础设施之一。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #10b981;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🛠️</div>
+      <span class="c-tag" style="background: #10b98118; color: #10b981;">能力扩展</span>
+      <h3>Tool Use</h3>
+      <div class="c-desc">让模型判断何时调用外部工具，再整合工具结果生成回答。</div>
+      <div class="c-detail">Function Calling / Tool Use：解决第四象限（双方都不知道）的技术路径。例如查数据库、调搜索 API。工具调用要有明确边界。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #ec4899;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">🤖</div>
+      <span class="c-tag" style="background: #ec489918; color: #ec4899;">前沿方向</span>
+      <h3>Multi-Agent</h3>
+      <div class="c-desc">多个 AI 角色协作：规划者、执行者、检查者各司其职。</div>
+      <div class="c-detail">每个 Agent 有独立 System Prompt 和职责范围，通过消息传递协调。是当前 AI Agent 领域最前沿的架构方向。</div>
+    </div>
+  
+    <div class="concept-card" style="--card-accent: #3b82f6;" onclick="this.classList.toggle(&#39;expanded&#39;)">
+      <div class="c-icon">📊</div>
+      <span class="c-tag" style="background: #3b82f618; color: #3b82f6;">质量保障</span>
+      <h3>Eval 评测</h3>
+      <div class="c-desc">Prompt 是接口，测试它和测软件一样——要有用例和验收标准。</div>
+      <div class="c-detail">四类必测：正常场景（Happy Path）/ 边界场景 / 对抗场景（Prompt Injection）/ 降级场景。PM 是测试用例的设计者和主判断人。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     Six Elements
+     ========================================== -->
+<section class="section" id="elements">
+  <div class="fade-in visible">
+    <div class="section-label">Prompt Framework</div>
+    <h2 class="section-title">Prompt 六要素结构</h2>
+    <p class="section-subtitle">一个结构完整的 Prompt 由六个要素构成。不必全用，按任务复杂度灵活组合。</p>
+  </div>
+  <div class="six-elements fade-in visible">
+    <div class="elem-card" style="--elem-color: #f59e0b; --elem-glow: rgba(245,158,11,0.08);">
+      <div class="elem-icon">🎭</div>
+      <div class="elem-name">角色</div>
+      <div class="elem-en">Role</div>
+      <div class="elem-tip">告诉模型"你是谁"<br>激活特定知识域</div>
+    </div>
+    <div class="elem-card" style="--elem-color: #ef4444; --elem-glow: rgba(239,68,68,0.08);">
+      <div class="elem-icon">🎯</div>
+      <div class="elem-name">任务</div>
+      <div class="elem-en">Task</div>
+      <div class="elem-tip">权重最高的信息<br>以动词开头，消除歧义</div>
+    </div>
+    <div class="elem-card" style="--elem-color: #8b5cf6; --elem-glow: rgba(139,92,246,0.08);">
+      <div class="elem-icon">📋</div>
+      <div class="elem-name">背景</div>
+      <div class="elem-en">Context</div>
+      <div class="elem-tip">模型不知道但需要知道<br>的私有信息</div>
+    </div>
+    <div class="elem-card" style="--elem-color: #06b6d4; --elem-glow: rgba(6,182,212,0.08);">
+      <div class="elem-icon">📝</div>
+      <div class="elem-name">示例</div>
+      <div class="elem-en">Example</div>
+      <div class="elem-tip">用样本代替描述<br>3 个好例子 &gt; 10 个模糊描述</div>
+    </div>
+    <div class="elem-card" style="--elem-color: #ec4899; --elem-glow: rgba(236,72,153,0.08);">
+      <div class="elem-icon">🚫</div>
+      <div class="elem-name">约束</div>
+      <div class="elem-en">Constraint</div>
+      <div class="elem-tip">"不能做什么"比"能做什么"<br>更重要</div>
+    </div>
+    <div class="elem-card" style="--elem-color: #10b981; --elem-glow: rgba(16,185,129,0.08);">
+      <div class="elem-icon">📐</div>
+      <div class="elem-name">输出格式</div>
+      <div class="elem-en">Format</div>
+      <div class="elem-tip">格式即接口<br>JSON / 表格 / 列表</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     PE vs CE Comparison
+     ========================================== -->
+<section class="section" id="compare">
+  <div class="fade-in visible">
+    <div class="section-label">Comparison</div>
+    <h2 class="section-title">Prompt Engineering vs Context Engineering</h2>
+    <p class="section-subtitle">两者不是替代关系，而是协同关系。PE 管表达，CE 管信息环境。</p>
+  </div>
+
+  <div class="compare-container fade-in visible">
+    <div class="compare-col">
+      <div class="compare-header pe">
+        <h3>Prompt Engineering</h3>
+        <p>怎么对模型说话</p>
+      </div>
+      <div class="compare-rows">
+        <div class="compare-row">
+          <div class="row-label">核心关注</div>
+          <div class="row-val">指令本身的表达质量——角色、任务、约束、格式是否清晰</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">解决什么问题</div>
+          <div class="row-val">模型"理解错"或"发挥过度"——输出跑偏、格式混乱、角色失控</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">核心方法</div>
+          <div class="row-val">六要素结构、MD 格式化、ICL 示例、CoT 思维链、单变量调试</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">典型失败</div>
+          <div class="row-val">指令模糊导致模型"脑补"、约束缺失导致输出失控、没有版本管理</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">关键角色</div>
+          <div class="row-val">PM 主导设计，工程师负责注入</div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-col">
+      <div class="compare-header ce">
+        <h3>Context Engineering</h3>
+        <p>模型在什么信息环境中工作</p>
+      </div>
+      <div class="compare-rows">
+        <div class="compare-row">
+          <div class="row-label">核心关注</div>
+          <div class="row-val">Context Window 里信息的组成、位置、容量、质量管控</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">解决什么问题</div>
+          <div class="row-val">模型"不知道"或"忘了"——知识盲区、长对话失忆、信息被淹没</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">核心方法</div>
+          <div class="row-val">四层 Context 管理、RAG 检索增强、位置权重优化、摘要压缩、Memory</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">典型失败</div>
+          <div class="row-val">Context 污染/稀释/溢出/漂移、中间遗忘、检索噪音过大</div>
+        </div>
+        <div class="compare-row">
+          <div class="row-label">关键角色</div>
+          <div class="row-val">PM 做架构决策，工程师做技术实现</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare-summary fade-in visible">
+    <p>
+      <span class="pe-hl">Prompt Engineering</span> 决定你怎么向模型表达需求，
+      <span class="ce-hl">Context Engineering</span> 决定模型拿什么信息来思考。<br>
+      真正好的 AI 产品，两者缺一不可。
+    </p>
+  </div>
+</section>
+
+<!-- ==========================================
+     Context Layers
+     ========================================== -->
+<section class="section" id="context-layers">
+  <div class="fade-in visible">
+    <div class="section-label">Context Architecture</div>
+    <h2 class="section-title">Context Window 四层结构</h2>
+    <p class="section-subtitle">
+      模型每次推理时"看到"的所有信息，按稳定性从高到低分为四层。位置即权重——开头和结尾权重最高，中间最容易被忽视。
+    </p>
+  </div>
+  <div class="context-layers fade-in visible">
+    <div class="ctx-layer" style="--layer-color: var(--accent-blue);">
+      <div class="layer-bar"></div>
+      <div class="layer-name">System 层</div>
+      <div class="layer-desc">产品方预设的 System Prompt，定义角色/约束/输出规范。位于 Context 最开头，权重最高。</div>
+      <div class="layer-stability">最稳定</div>
+    </div>
+    <div class="ctx-layer" style="--layer-color: var(--accent-orange);">
+      <div class="layer-bar"></div>
+      <div class="layer-name">History 层</div>
+      <div class="layer-desc">多轮对话历史，随对话持续增长。是 Context 溢出的主要风险来源。</div>
+      <div class="layer-stability">动态增长</div>
+    </div>
+    <div class="ctx-layer" style="--layer-color: var(--accent-purple);">
+      <div class="layer-bar"></div>
+      <div class="layer-name">Retrieved 层</div>
+      <div class="layer-desc">RAG 检索注入的外部知识片段，按需加载。弥补模型的知识盲区。</div>
+      <div class="layer-stability">按需加载</div>
+    </div>
+    <div class="ctx-layer" style="--layer-color: var(--accent-cyan);">
+      <div class="layer-bar"></div>
+      <div class="layer-name">User 层</div>
+      <div class="layer-desc">用户当前输入，最新、最实时。位于 Context 末尾，近因效应加持。</div>
+      <div class="layer-stability">最实时</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     System Workflow / Pipeline
+     ========================================== -->
+<section class="section" id="workflow">
+  <div class="fade-in visible">
+    <div class="section-label">System Pipeline</div>
+    <h2 class="section-title">AI 应用工作流全景</h2>
+    <p class="section-subtitle">一个 AI 系统不只有 Prompt，还包括 Context 组装、工具调用和系统编排。点击节点查看详情。</p>
+  </div>
+
+  <div class="workflow-pipeline fade-in visible" id="workflowPipeline">
+      <div class="wf-node" data-idx="0" onclick="selectWfNode(0)">
+        <div class="wf-node-box">
+          <div class="wf-icon">👤</div>
+          <div class="wf-label">User Input</div>
+        </div>
+      </div>
+    <div class="wf-arrow">→</div>
+      <div class="wf-node" data-idx="1" onclick="selectWfNode(1)">
+        <div class="wf-node-box">
+          <div class="wf-icon">🎭</div>
+          <div class="wf-label">Prompt Layer</div>
+        </div>
+      </div>
+    <div class="wf-arrow">→</div>
+      <div class="wf-node" data-idx="2" onclick="selectWfNode(2)">
+        <div class="wf-node-box">
+          <div class="wf-icon">📦</div>
+          <div class="wf-label">Context Assembly</div>
+        </div>
+      </div>
+    <div class="wf-arrow">→</div>
+      <div class="wf-node" data-idx="3" onclick="selectWfNode(3)">
+        <div class="wf-node-box">
+          <div class="wf-icon">🔍</div>
+          <div class="wf-label">RAG / Memory / Tools</div>
+        </div>
+      </div>
+    <div class="wf-arrow">→</div>
+      <div class="wf-node active" data-idx="4" onclick="selectWfNode(4)">
+        <div class="wf-node-box">
+          <div class="wf-icon">🧠</div>
+          <div class="wf-label">Model Reasoning</div>
+        </div>
+      </div>
+    <div class="wf-arrow">→</div>
+      <div class="wf-node" data-idx="5" onclick="selectWfNode(5)">
+        <div class="wf-node-box">
+          <div class="wf-icon">📤</div>
+          <div class="wf-label">Output</div>
+        </div>
+      </div>
+    <div class="wf-arrow">→</div>
+      <div class="wf-node" data-idx="6" onclick="selectWfNode(6)">
+        <div class="wf-node-box">
+          <div class="wf-icon">🔄</div>
+          <div class="wf-label">Eval / Iteration</div>
+        </div>
+      </div>
+    </div>
+  <div class="wf-detail-panel visible" id="wfDetail">
+    <h4>🧠 Model Reasoning</h4>
+    <p>模型在 Context Window 约束下进行自回归预测。Temperature 控制随机性，CoT 引导多步推理。模型没有"思考"，只有"预测"。</p>
+    <div class="wf-tags"><span class="wf-tag-item">自回归预测</span><span class="wf-tag-item">Temperature</span><span class="wf-tag-item">CoT</span></div>
+  </div>
+</section>
+
+<!-- ==========================================
+     Four Quadrants
+     ========================================== -->
+<section class="section" id="quadrants">
+  <div class="fade-in visible">
+    <div class="section-label">Strategy Framework</div>
+    <h2 class="section-title">四象限策略矩阵</h2>
+    <p class="section-subtitle">
+      用"AI 知不知道"和"我知不知道"两个维度，判断每个场景该用什么 Prompt 策略。先判断象限，再选策略。
+    </p>
+  </div>
+
+  <div class="quadrant-matrix fade-in visible" id="quadrantMatrix">
+    <div class="q-cell q1" data-q="1" onclick="toggleQuadrant(this)">
+      <div class="q-num">Q1 · 双方都知道</div>
+      <h4>验证与提效</h4>
+      <div class="q-strategy">策略：直接用，重点验证</div>
+      <div class="q-desc">模型有能力，你有判断力。重点是约束输出格式、减少发挥。最大的陷阱是"看起来对就跳过质检"。</div>
+      <div class="q-scenes">
+        <span class="q-scene-tag">文案生成</span>
+        <span class="q-scene-tag">翻译</span>
+        <span class="q-scene-tag">代码审查</span>
+        <span class="q-scene-tag">会议纪要</span>
+      </div>
+    </div>
+    <div class="q-cell q2" data-q="2" onclick="toggleQuadrant(this)">
+      <div class="q-num">Q2 · AI 知道、我不知道</div>
+      <h4>探索与学习</h4>
+      <div class="q-strategy">策略：让 AI 当向导，但要求展示推理过程</div>
+      <div class="q-desc">幻觉风险最高的象限。模型可能用自信语气说错话。必须要求模型标注不确定性，关键信息二次验证。</div>
+      <div class="q-scenes">
+        <span class="q-scene-tag">新领域调研</span>
+        <span class="q-scene-tag">技术选型</span>
+        <span class="q-scene-tag">行业分析</span>
+      </div>
+    </div>
+    <div class="q-cell q3" data-q="3" onclick="toggleQuadrant(this)">
+      <div class="q-num">Q3 · 我知道、AI 不知道</div>
+      <h4>注入与增强</h4>
+      <div class="q-strategy">策略：主动注入私有知识，RAG 是核心技术</div>
+      <div class="q-desc">PM 创造最大价值的象限。你注入的背景信息质量直接决定输出质量。核心竞争力是对业务的深刻理解。</div>
+      <div class="q-scenes">
+        <span class="q-scene-tag">内部文档</span>
+        <span class="q-scene-tag">私有数据</span>
+        <span class="q-scene-tag">业务规则</span>
+        <span class="q-scene-tag">实时信息</span>
+      </div>
+    </div>
+    <div class="q-cell q4 active" data-q="4" onclick="toggleQuadrant(this)">
+      <div class="q-num">Q4 · 双方都不知道</div>
+      <h4>边界与兜底</h4>
+      <div class="q-strategy">策略：不硬撑，设计兜底 + 接入工具</div>
+      <div class="q-desc">最危险也最常被忽视。模型不能解决，必须接入外部工具（搜索/数据库/人工转接）。禁止模型编造。</div>
+      <div class="q-scenes">
+        <span class="q-scene-tag">实时数据</span>
+        <span class="q-scene-tag">小众领域</span>
+        <span class="q-scene-tag">个性化判断</span>
+      </div>
+    </div>
+  </div>
+  <div class="quadrant-axis-labels fade-in visible">
+    <span>← 我不知道</span>
+    <span>我知道 →</span>
+  </div>
+</section>
+
+<!-- ==========================================
+     Principles
+     ========================================== -->
+<section class="section" id="principles">
+  <div class="fade-in visible">
+    <div class="section-label">Best Practices</div>
+    <h2 class="section-title">设计法则</h2>
+    <p class="section-subtitle">从 7 章笔记中提炼的核心实践原则。每条都对应一个真实踩坑场景。</p>
+  </div>
+  <div class="principles-grid fade-in visible" id="principlesGrid">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <div class="principle-body">
+        <h4>Prompt 的每个字都在缩小输出空间</h4>
+        <p>越精确越可控。你没说清楚的地方，模型一定会替你做决定——与其让它猜，不如你先定。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <div class="principle-body">
+        <h4>能在 System 层定义的，不要留给用户</h4>
+        <p>稳定的产品级指令放 System Prompt，动态的留给 User。最常见的错误是让用户每次重复输入背景信息。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <div class="principle-body">
+        <h4>Context 的位置不是中性的</h4>
+        <p>首因效应：开头权重最高。近因效应：结尾最易记住。中间遗忘：长 Context 中段信息最容易被忽视。把最重要的约束放最前面。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">04</div>
+      <div class="principle-body">
+        <h4>检索不是越多越好</h4>
+        <p>RAG 注入的知识要控制噪音和相关性。无关信息会稀释关键信息，降低模型对重点的注意力。质量 &gt; 数量。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">05</div>
+      <div class="principle-body">
+        <h4>长上下文 ≠ 高质量上下文</h4>
+        <p>Context Window 越大成本越高，注意力越分散。选择合适的 Context 大小是成本与效果的权衡。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">06</div>
+      <div class="principle-body">
+        <h4>调试用单变量实验，不靠感觉</h4>
+        <p>每次只改一个要素，对比前后输出差异。记录版本号和修改原因。像科学实验一样做 Prompt 迭代。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">07</div>
+      <div class="principle-body">
+        <h4>约束缺失是最危险的漏洞</h4>
+        <p>没有约束 = 没有边界。用户可以引导模型评价竞品、编造信息、泄露设定。对抗测试是最常被忽略的盲区。</p>
+      </div>
+    </div>
+  
+    <div class="principle-card">
+      <div class="principle-num">08</div>
+      <div class="principle-body">
+        <h4>必须设计 Eval 和反馈回路</h4>
+        <p>Prompt 调试的本质是产品验收测试。正常/边界/对抗/降级四类必测。上线后持续监控，System Prompt 是持续迭代的资产。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     Cases
+     ========================================== -->
+<section class="section" id="cases">
+  <div class="fade-in visible">
+    <div class="section-label">Real-world Cases</div>
+    <h2 class="section-title">场景案例</h2>
+    <p class="section-subtitle">真实产品场景下，PE 和 Context Engineering 如何配合使用。</p>
+  </div>
+  <div class="cases-grid fade-in visible" id="casesGrid">
+    <div class="case-card">
+      <div class="case-icon">🎧</div>
+      <h4>智能客服</h4>
+      <span class="case-focus both-focus">PE + CE 协同</span>
+      <div class="case-body">System Prompt 定义产品人格、能力边界、行为约束（PE）。RAG 检索产品文档和 SLA 规则注入 Context（CE）。Tool Use 对接工单数据库查询实时状态。</div>
+      <div class="case-pitfall">⚠ 最常见的坑：约束缺失导致模型评价竞品、编造功能；Context 溢出导致长对话后"忘记"用户的原始问题。</div>
+      <div class="case-takeaway">→ PE 保证回答质量，CE 保证知识准确，Tool 保证实时性——三者缺一不可。</div>
+    </div>
+  
+    <div class="case-card">
+      <div class="case-icon">📖</div>
+      <h4>知识库问答</h4>
+      <span class="case-focus ce-focus">重 Context Engineering</span>
+      <div class="case-body">核心挑战是"我知道、AI 不知道"——大量私有文档需要通过 RAG 检索注入。Prompt 层面相对简单，但 Context 的检索质量直接决定答案质量。</div>
+      <div class="case-pitfall">⚠ 检索噪音过大、文档切分粒度不合理、相关性排序差——模型看到一堆无关内容，输出质量反而下降。</div>
+      <div class="case-takeaway">→ 知识库问答的核心竞争力不在 Prompt 写法，在于 Context 的检索质量和知识体系治理。</div>
+    </div>
+  
+    <div class="case-card">
+      <div class="case-icon">📋</div>
+      <h4>会议纪要助手</h4>
+      <span class="case-focus pe-focus">重 Prompt Engineering</span>
+      <div class="case-body">输入是会议录音转写文本，任务是提取要点、生成结构化纪要。核心是 PE：角色设定（高效的会议秘书）、输出格式（结论/待办/决议）、约束（不添加会议中没说的内容）。</div>
+      <div class="case-pitfall">⚠ 转写文本过长超出 Context Window；模型"脑补"会议中没有讨论的结论。</div>
+      <div class="case-takeaway">→ 输出格式控制 + "不编造"约束是关键。长文本需要摘要压缩策略。</div>
+    </div>
+  
+    <div class="case-card">
+      <div class="case-icon">🔎</div>
+      <h4>AI 搜索</h4>
+      <span class="case-focus ce-focus">重 Context Engineering</span>
+      <div class="case-body">用户输入查询 → 检索引擎拉取候选结果 → LLM 基于检索结果生成综合答案。Context 组装质量（候选结果的相关性、多样性、时效性）决定了最终答案的好坏。</div>
+      <div class="case-pitfall">⚠ 检索结果质量差导致 LLM "垃圾进垃圾出"；对实时信息的覆盖不足导致答案过时。</div>
+      <div class="case-takeaway">→ AI 搜索的护城河在检索层（CE），不在生成层（PE）。</div>
+    </div>
+  
+    <div class="case-card">
+      <div class="case-icon">🤖</div>
+      <h4>Agent 工作流</h4>
+      <span class="case-focus both-focus">PE + CE + Tool 全栈</span>
+      <div class="case-body">多步任务拆解：Planning Agent 做规划、Execution Agent 执行、Checker Agent 检验。每个 Agent 有独立 System Prompt（PE），通过 Memory 和 Tool 共享上下文（CE）。</div>
+      <div class="case-pitfall">⚠ 规划步骤不清晰导致执行偏差；Agent 间 Context 传递信息丢失；Tool 调用失败没有兜底。</div>
+      <div class="case-takeaway">→ 复杂 Agent 系统是 PE/CE/Tool/Memory/Eval 的全栈协同设计。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     Interactive Learning
+     ========================================== -->
+<section class="section" id="interactive">
+  <div class="fade-in visible">
+    <div class="section-label">Interactive</div>
+    <h2 class="section-title">互动学习区</h2>
+    <p class="section-subtitle">测试你的理解，或者用场景分析器做一次快速判断。</p>
+  </div>
+  <div class="interactive-area fade-in visible">
+
+    <!-- Demo: Good context vs bad context -->
+    <div class="context-demo">
+      <h4 style="font-size:15px; font-weight:600; margin-bottom:4px;">📊 好的 Prompt vs 差的 Prompt</h4>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:16px;">同一个需求，两种写法，输出天差地别。点击切换查看。</p>
+      <div class="demo-tabs">
+        <button class="demo-tab active" onclick="switchDemo(&#39;bad&#39;)">❌ 模糊版本</button>
+        <button class="demo-tab" onclick="switchDemo(&#39;good&#39;)">✅ 精确版本</button>
+      </div>
+      <div class="demo-content visible" id="demo-bad">
+        <div class="demo-code"><span class="code-comment">// 需求：给续费客户写感谢邮件</span>
+<span class="code-str">帮我写一封邮件给客户</span>
+
+<span class="code-comment">// 模型不知道：什么客户？什么目的？什么语气？</span>
+<span class="code-comment">// 多长？正式还是随意？结果只能猜。</span></div>
+        <div class="demo-result bad">
+          <div class="demo-result-label">⚠ 模型输出（大概率需要大幅修改）</div>
+          模型会脑补所有未定义的细节——语气、长度、称呼、目的全凭训练数据的统计先验，大概率和你的期望不一致。
+        </div>
+      </div>
+      <div class="demo-content" id="demo-good">
+        <div class="demo-code"><span class="code-key"># 角色</span>
+<span class="code-str">你是一名客户成功经理。</span>
+
+<span class="code-key"># 任务</span>
+<span class="code-str">给一家刚完成年度续费的企业客户（IT 负责人）写感谢邮件。</span>
+
+<span class="code-key"># 约束</span>
+<span class="code-str">- 语气：专业但温暖，不要过度客套</span>
+<span class="code-str">- 长度：</span><span class="code-hl">150 字以内</span>
+<span class="code-str">- 避免使用"打扰"、"冒昧"等词</span>
+<span class="code-str">- 结尾邀请对方参加下月的季度业务回顾会议</span>
+
+<span class="code-key"># 输出格式</span>
+<span class="code-str">直接输出邮件正文，不需要主题行</span></div>
+        <div class="demo-result good">
+          <div class="demo-result-label">✓ 模型输出（大概率可以直接使用）</div>
+          每一个约束都在缩小输出空间：角色→专业视角，150字→精简，禁止词→语气控制，输出格式→跳过废话。
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div class="quiz-card" id="quiz1">
+      <h4>🧠 概念测试 #1</h4>
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">LLM 模型在生成每个 Token 时，都会直接选择概率最高的那个，所以同一个 Prompt 的输出是固定不变的。</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answerQuiz(&#39;quiz1&#39;, this, false)" disabled="" style="pointer-events: none;">A. 正确</button>
+        <button class="quiz-opt correct" onclick="answerQuiz(&#39;quiz1&#39;, this, true)" disabled="" style="pointer-events: none;">B. 错误</button>
+      </div>
+      <div class="quiz-explanation visible" id="quiz1-exp">
+        模型默认使用随机采样而非贪心解码，每次从概率分布中采样，结果有随机性。只有在 Temperature=0 时输出才趋于固定。这是正常的系统行为，不是 Bug。
+      </div>
+    </div>
+
+    <div class="quiz-card" id="quiz2">
+      <h4>🧠 概念测试 #2</h4>
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">Context Window 越大越好，只要选择 Context Window 最大的模型，就不需要担心 Context 管理的问题。</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answerQuiz(&#39;quiz2&#39;, this, false)" disabled="" style="pointer-events: none;">A. 正确</button>
+        <button class="quiz-opt correct" onclick="answerQuiz(&#39;quiz2&#39;, this, true)" disabled="" style="pointer-events: none;">B. 错误</button>
+      </div>
+      <div class="quiz-explanation visible" id="quiz2-exp">
+        Context 越大，每次 API 调用成本越高。超长 Context 下模型注意力会分散，中间段信息容易被"遗忘"（Lost in the Middle 问题）。选择合适的 Context 大小是成本与效果的权衡。
+      </div>
+    </div>
+
+    <div class="quiz-card" id="quiz3">
+      <h4>🧠 概念测试 #3</h4>
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">在"AI 知道、我不知道"的象限里，因为模型在该领域训练数据充分，所以它给出的信息可以直接使用，不需要额外验证。</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answerQuiz(&#39;quiz3&#39;, this, false)">A. 正确</button>
+        <button class="quiz-opt" onclick="answerQuiz(&#39;quiz3&#39;, this, true)">B. 错误</button>
+      </div>
+      <div class="quiz-explanation" id="quiz3-exp">
+        这恰恰是幻觉风险最高的象限。模型会用自信语气说出错误信息。你越不熟悉这个领域，越难识别错误。正确做法是把 AI 输出当"初步线索"，关键信息通过权威来源二次验证。
+      </div>
+    </div>
+
+    <!-- Scenario Analyzer -->
+    <div class="analyzer">
+      <h4>🔍 场景分析器</h4>
+      <p class="a-desc">输入一个 AI 产品场景，看看它更偏 PE 还是 Context Engineering。</p>
+      <div class="analyzer-input-wrap">
+        <input type="text" class="analyzer-input" id="analyzerInput" placeholder="例如：智能客服、知识库问答、AI 搜索、写作助手…">
+        <button class="analyzer-btn" onclick="analyzeScenario()">分析</button>
+      </div>
+      <div class="analyzer-result" id="analyzerResult"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ==========================================
+     Summary
+     ========================================== -->
+<section class="summary-section" id="summary">
+  <div class="fade-in visible">
+    <div class="section-label" style="justify-content:center;">Takeaway</div>
+    <h2 class="section-title" style="text-align:center;">最后一句话</h2>
+  </div>
+  <div class="summary-cards fade-in visible">
+    <div class="summary-card">
+      <div class="s-icon">🎯</div>
+      <div class="s-text"><strong>Prompt Engineering</strong> — 让模型更好地理解你的表达。每个字都在缩小输出空间，越精确越可控。</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-icon">🌐</div>
+      <div class="s-text"><strong>Context Engineering</strong> — 让模型在正确的信息环境中工作。管理信息的组成、位置、容量和质量。</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-icon">⚙️</div>
+      <div class="s-text"><strong>真正好的 AI 产品</strong>，是 Prompt、Context、Tool、Memory、Eval 的协同设计。不是某一个环节的单点优化。</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-icon">🧭</div>
+      <div class="s-text">写 Prompt 是<strong>产品决策行为</strong>，不是聊天。PM 是 Prompt 质量的第一责任人，Prompt 贯穿产品研发全生命周期。</div>
+    </div>
+  </div>
+  <div class="summary-final fade-in visible">
+    今天学的 PE 与 Context Engineering，是 <strong>地基</strong>。<br>
+    地基打好了，Prompt Chaining、Tool Use、Memory、Multi-Agent 这些楼才能盖得高、盖得稳。
+  </div>
+</section>
+
+<footer class="footer">
+  PE &amp; Context Engineering 知识图谱 · 基于课堂笔记构建
+</footer>
+
+<!-- ==========================================
+     JavaScript
+     ========================================== -->
+<script>
+/* ============================================
+   Data
+   ============================================ */
+const conceptsData = [
+  { icon: '🔤', name: 'Token', tag: '基础概念', desc: '模型处理文本的最小单元，不是字，是切分后的信息片段。', detail: '所有文本先经 Tokenizer 切割成 Token 序列再转为数字 ID。中文 1 字 ≈ 1-2 Token，英文 1 词 ≈ 1.3 Token。模型的能力上限、对话长度、成本都以 Token 计量。', accent: '#3b82f6' },
+  { icon: '🎰', name: '概率预测', tag: 'LLM 本质', desc: '模型做的唯一一件事：预测下一个最可能出现的 Token。', detail: '自回归语言建模（Autoregressive LM）：给定输入序列，计算下一个 Token 的概率分布，采样输出，循环往复。模型不是在"思考"，是在"预测"。', accent: '#8b5cf6' },
+  { icon: '🌡️', name: 'Temperature', tag: '参数调控', desc: '控制输出随机性的旋钮。低=保守精确，高=发散创意。', detail: 'Temperature < 1 使概率分布变尖锐（高概率 Token 更突出），> 1 使分布变平坦。这是产品配置参数：客服用 0-0.3，创意写作用 0.7-1.0。', accent: '#f59e0b' },
+  { icon: '📝', name: 'Prompt', tag: 'PE 核心', desc: '给模型的上下文激活器。每个字都在缩小输出的可能空间。', detail: '从模型视角看，Prompt 就是 Context Window 里的输入。每增加一个约束条件就在调整输出的概率分布。Prompt 是方向盘，不是发动机。', accent: '#06b6d4' },
+  { icon: '🏛️', name: 'System Prompt', tag: '产品核心', desc: '产品方写给模型的"员工手册"，用户看不见但始终生效。', detail: '对应 API 中 role: "system"，定义角色、约束行为、设定输出规范。它是 AI 产品的"人格载体"，写得好不好直接决定用户体验上限。', accent: '#ec4899' },
+  { icon: '🪄', name: 'Pre-fill', tag: '精细控制', desc: '在模型"开口"前先帮它说半句话，它会顺着往下说。', detail: '在 assistant 位置预填内容（如 "{"），强制模型从这个开头继续生成。常用于保证纯 JSON 输出、跳过客套开场白。Claude API 原生支持。', accent: '#10b981' },
+  { icon: '📚', name: 'ICL 示例学习', tag: 'Few-shot', desc: '给几个输入-输出示例，模型就能学会新任务，无需微调。', detail: 'In-Context Learning 分为 Zero/One/Few-shot。示例质量 > 数量，3 个好示例胜过 10 个模糊示例。是最轻量的"行为调教"手段。', accent: '#3b82f6' },
+  { icon: '🔗', name: 'CoT 思维链', tag: '推理增强', desc: '让模型先写出推理过程再给结论，"写出来"本身就在帮它推理。', detail: '"请一步步思考"就能触发。适合复杂判断、方案评估、风险识别。不适合简单事实查询和创意写作（会限制发散）。', accent: '#8b5cf6' },
+  { icon: '📦', name: 'Context Window', tag: '硬约束', desc: '模型单次能"看到"的最大 Token 数。超出就会静默失忆。', detail: 'GPT-4o 128K, Claude 3.5 200K, Gemini 1.5 Pro 1M。超出上限模型不报错，会悄悄丢弃最早内容。这是产品设计必须纳入的硬约束。', accent: '#ef4444' },
+  { icon: '🔍', name: 'RAG 检索增强', tag: 'Context 工程', desc: '先从知识库检索相关内容，再注入 Context，弥补模型知识盲区。', detail: 'Retrieval-Augmented Generation：解决"我知道、AI 不知道"象限的核心技术。检索不是越多越好，噪音会稀释关键信息。', accent: '#06b6d4' },
+  { icon: '🧠', name: 'Memory 记忆', tag: '持久化', desc: '在 Context Window 之外维护持久存储，让 AI 跨对话记住信息。', detail: '解决 Context 有限的根本性问题。让 AI 记住用户偏好、历史交互、长期背景。是 Agent 系统的核心基础设施之一。', accent: '#f59e0b' },
+  { icon: '🛠️', name: 'Tool Use', tag: '能力扩展', desc: '让模型判断何时调用外部工具，再整合工具结果生成回答。', detail: 'Function Calling / Tool Use：解决第四象限（双方都不知道）的技术路径。例如查数据库、调搜索 API。工具调用要有明确边界。', accent: '#10b981' },
+  { icon: '🤖', name: 'Multi-Agent', tag: '前沿方向', desc: '多个 AI 角色协作：规划者、执行者、检查者各司其职。', detail: '每个 Agent 有独立 System Prompt 和职责范围，通过消息传递协调。是当前 AI Agent 领域最前沿的架构方向。', accent: '#ec4899' },
+  { icon: '📊', name: 'Eval 评测', tag: '质量保障', desc: 'Prompt 是接口，测试它和测软件一样——要有用例和验收标准。', detail: '四类必测：正常场景（Happy Path）/ 边界场景 / 对抗场景（Prompt Injection）/ 降级场景。PM 是测试用例的设计者和主判断人。', accent: '#3b82f6' },
+];
+
+const workflowNodes = [
+  { icon: '👤', label: 'User Input', detail: '用户的实时输入，是产品最不可预测的变量。一百个用户有一百种问法。PM 要提前预判边界场景，设计引导机制。', tags: ['User Prompt', '输入变量', '边界预判'] },
+  { icon: '🎭', label: 'Prompt Layer', detail: '六要素结构（角色/任务/背景/示例/约束/格式）构建指令。System Prompt 是底座，定义产品人格和行为边界。', tags: ['六要素', 'System Prompt', 'MD 格式化'] },
+  { icon: '📦', label: 'Context Assembly', detail: 'Context Window 四层组装：System + History + Retrieved + User。管理信息的位置、容量、质量。首尾权重高，中间易被忽视。', tags: ['四层结构', '位置权重', '容量管控'] },
+  { icon: '🔍', label: 'RAG / Memory / Tools', detail: '按需从外部获取信息：RAG 检索知识库、Memory 读取历史、Tool Use 调用 API/数据库。弥补模型知识盲区和实时性不足。', tags: ['检索增强', '工具调用', '记忆读取'] },
+  { icon: '🧠', label: 'Model Reasoning', detail: '模型在 Context Window 约束下进行自回归预测。Temperature 控制随机性，CoT 引导多步推理。模型没有"思考"，只有"预测"。', tags: ['自回归预测', 'Temperature', 'CoT'] },
+  { icon: '📤', label: 'Output', detail: '模型输出经过格式校验和安全过滤。Pre-fill 可控制输出起点。输出格式是产品"接口"——格式稳定才能被程序可靠解析。', tags: ['格式校验', 'Pre-fill', '安全过滤'] },
+  { icon: '🔄', label: 'Eval / Iteration', detail: '四类测试：正常/边界/对抗/降级。单变量调试法。版本管理。上线后持续监控真实对话，收集负反馈，定期迭代。', tags: ['四类测试', '单变量调试', '版本管理'] },
+];
+
+const principlesData = [
+  { title: 'Prompt 的每个字都在缩小输出空间', desc: '越精确越可控。你没说清楚的地方，模型一定会替你做决定——与其让它猜，不如你先定。' },
+  { title: '能在 System 层定义的，不要留给用户', desc: '稳定的产品级指令放 System Prompt，动态的留给 User。最常见的错误是让用户每次重复输入背景信息。' },
+  { title: 'Context 的位置不是中性的', desc: '首因效应：开头权重最高。近因效应：结尾最易记住。中间遗忘：长 Context 中段信息最容易被忽视。把最重要的约束放最前面。' },
+  { title: '检索不是越多越好', desc: 'RAG 注入的知识要控制噪音和相关性。无关信息会稀释关键信息，降低模型对重点的注意力。质量 > 数量。' },
+  { title: '长上下文 ≠ 高质量上下文', desc: 'Context Window 越大成本越高，注意力越分散。选择合适的 Context 大小是成本与效果的权衡。' },
+  { title: '调试用单变量实验，不靠感觉', desc: '每次只改一个要素，对比前后输出差异。记录版本号和修改原因。像科学实验一样做 Prompt 迭代。' },
+  { title: '约束缺失是最危险的漏洞', desc: '没有约束 = 没有边界。用户可以引导模型评价竞品、编造信息、泄露设定。对抗测试是最常被忽略的盲区。' },
+  { title: '必须设计 Eval 和反馈回路', desc: 'Prompt 调试的本质是产品验收测试。正常/边界/对抗/降级四类必测。上线后持续监控，System Prompt 是持续迭代的资产。' },
+];
+
+const casesData = [
+  { icon: '🎧', name: '智能客服', focus: 'both-focus', focusLabel: 'PE + CE 协同', body: 'System Prompt 定义产品人格、能力边界、行为约束（PE）。RAG 检索产品文档和 SLA 规则注入 Context（CE）。Tool Use 对接工单数据库查询实时状态。', pitfall: '最常见的坑：约束缺失导致模型评价竞品、编造功能；Context 溢出导致长对话后"忘记"用户的原始问题。', takeaway: 'PE 保证回答质量，CE 保证知识准确，Tool 保证实时性——三者缺一不可。' },
+  { icon: '📖', name: '知识库问答', focus: 'ce-focus', focusLabel: '重 Context Engineering', body: '核心挑战是"我知道、AI 不知道"——大量私有文档需要通过 RAG 检索注入。Prompt 层面相对简单，但 Context 的检索质量直接决定答案质量。', pitfall: '检索噪音过大、文档切分粒度不合理、相关性排序差——模型看到一堆无关内容，输出质量反而下降。', takeaway: '知识库问答的核心竞争力不在 Prompt 写法，在于 Context 的检索质量和知识体系治理。' },
+  { icon: '📋', name: '会议纪要助手', focus: 'pe-focus', focusLabel: '重 Prompt Engineering', body: '输入是会议录音转写文本，任务是提取要点、生成结构化纪要。核心是 PE：角色设定（高效的会议秘书）、输出格式（结论/待办/决议）、约束（不添加会议中没说的内容）。', pitfall: '转写文本过长超出 Context Window；模型"脑补"会议中没有讨论的结论。', takeaway: '输出格式控制 + "不编造"约束是关键。长文本需要摘要压缩策略。' },
+  { icon: '🔎', name: 'AI 搜索', focus: 'ce-focus', focusLabel: '重 Context Engineering', body: '用户输入查询 → 检索引擎拉取候选结果 → LLM 基于检索结果生成综合答案。Context 组装质量（候选结果的相关性、多样性、时效性）决定了最终答案的好坏。', pitfall: '检索结果质量差导致 LLM "垃圾进垃圾出"；对实时信息的覆盖不足导致答案过时。', takeaway: 'AI 搜索的护城河在检索层（CE），不在生成层（PE）。' },
+  { icon: '🤖', name: 'Agent 工作流', focus: 'both-focus', focusLabel: 'PE + CE + Tool 全栈', body: '多步任务拆解：Planning Agent 做规划、Execution Agent 执行、Checker Agent 检验。每个 Agent 有独立 System Prompt（PE），通过 Memory 和 Tool 共享上下文（CE）。', pitfall: '规划步骤不清晰导致执行偏差；Agent 间 Context 传递信息丢失；Tool 调用失败没有兜底。', takeaway: '复杂 Agent 系统是 PE/CE/Tool/Memory/Eval 的全栈协同设计。' },
+];
+
+/* ============================================
+   Scenario Analyzer knowledge base
+   ============================================ */
+const scenarioKB = [
+  { keywords: ['客服', '客户服务', '工单', 'helpdesk', 'support'], result: '<strong>PE + CE 协同</strong><br>客服场景需要 PE 定义角色/约束/输出格式（保证语气专业、边界清晰），同时需要 CE 通过 RAG 注入产品文档和 SLA 规则，并通过 Tool Use 对接工单数据库。两者同等重要。<br><br>🎯 关键建议：约束模块必须覆盖"不评价竞品""不编造功能"；Context 要定期清理防止长对话溢出。' },
+  { keywords: ['知识库', '文档问答', '知识管理', 'wiki', 'FAQ'], result: '<strong>重 Context Engineering</strong><br>知识库问答的 Prompt 层相对简单，核心挑战在于 Context 层——如何从海量文档中精准检索相关片段，控制噪音，保证注入信息的质量。<br><br>🎯 关键建议：投资在 RAG 的检索质量上，而不是反复调 Prompt。' },
+  { keywords: ['搜索', '检索', 'search'], result: '<strong>重 Context Engineering</strong><br>AI 搜索的核心是检索层（Context 组装的质量），而非生成层。检索结果的相关性、多样性、时效性直接决定最终答案。<br><br>🎯 关键建议：护城河在检索层，不在 Prompt 层。先优化候选结果质量。' },
+  { keywords: ['写作', '文案', 'copilot', '助手', '生成'], result: '<strong>重 Prompt Engineering</strong><br>写作类场景模型已有充分能力（第一象限），核心是通过 PE 精确控制：角色定位、语气风格、长度约束、输出格式。Context 层相对轻量。<br><br>🎯 关键建议：好的示例（Few-shot）比长篇描述更有效。约束要具体到数字。' },
+  { keywords: ['会议', '纪要', 'meeting', '总结'], result: '<strong>重 Prompt Engineering</strong><br>输入是转写文本，任务是结构化提取。PE 的重点：定义输出格式（结论/待办/决议）、约束（不添加会议未讨论的内容）。长文本需要 CE 的摘要压缩策略。<br><br>🎯 关键建议："不编造"约束是关键。长录音需先分段摘要再综合。' },
+  { keywords: ['agent', '智能体', '多步', '自动化', '工作流', 'workflow'], result: '<strong>PE + CE + Tool 全栈协同</strong><br>Agent 系统是最复杂的场景。每个 Agent 需要独立 System Prompt（PE），通过 Memory 和 Tool 共享上下文（CE），还需要 Planning/Execution/Eval 的完整编排。<br><br>🎯 关键建议：先把单 Agent 的 PE 做扎实，再做多 Agent 协同。Tool 调用必须有兜底。' },
+  { keywords: ['翻译', '多语言', 'translate'], result: '<strong>重 Prompt Engineering</strong><br>翻译是模型能力充分覆盖的任务（第一象限）。PE 重点：设定术语表约束、风格要求（正式/口语）、领域限定。Context 层可注入术语对照表。<br><br>🎯 关键建议：Few-shot 示例中给出专业术语的标准翻译，比文字描述更有效。' },
+  { keywords: ['数据分析', '报表', 'dashboard', '分析'], result: '<strong>PE + CE 配合</strong><br>PE 定义分析维度和输出格式，CE 注入数据样本和业务背景。如果涉及实时数据，还需要 Tool Use 对接数据库。<br><br>🎯 关键建议：把"业务背景"结构化地写进 Context——模型不懂你的业务指标定义。' },
+  { keywords: ['代码', '编程', 'coding', '开发'], result: '<strong>重 Prompt Engineering</strong><br>代码生成属于第一象限（AI 和你都懂）。PE 重点：明确语言/框架/代码风格/边界条件。建议 Temperature 0.2-0.5（逻辑正确为主）。<br><br>🎯 关键建议：给出代码示例（Few-shot）比描述需求更精准。记得做代码审查。' },
+];
+
+/* ============================================
+   Render functions
+   ============================================ */
+function renderConcepts() {
+  const grid = document.getElementById('conceptsGrid');
+  grid.innerHTML = conceptsData.map((c, i) => `
+    <div class="concept-card" style="--card-accent: ${c.accent};" onclick="this.classList.toggle('expanded')">
+      <div class="c-icon">${c.icon}</div>
+      <span class="c-tag" style="background: ${c.accent}18; color: ${c.accent};">${c.tag}</span>
+      <h3>${c.name}</h3>
+      <div class="c-desc">${c.desc}</div>
+      <div class="c-detail">${c.detail}</div>
+    </div>
+  `).join('');
+}
+
+function renderWorkflow() {
+  const pipeline = document.getElementById('workflowPipeline');
+  let html = '';
+  workflowNodes.forEach((n, i) => {
+    if (i > 0) html += `<div class="wf-arrow">→</div>`;
+    html += `
+      <div class="wf-node" data-idx="${i}" onclick="selectWfNode(${i})">
+        <div class="wf-node-box">
+          <div class="wf-icon">${n.icon}</div>
+          <div class="wf-label">${n.label}</div>
+        </div>
+      </div>
+    `;
+  });
+  pipeline.innerHTML = html;
+}
+
+function selectWfNode(idx) {
+  const nodes = document.querySelectorAll('.wf-node');
+  nodes.forEach(n => n.classList.remove('active'));
+  nodes[idx].classList.add('active');
+
+  const data = workflowNodes[idx];
+  const panel = document.getElementById('wfDetail');
+  panel.innerHTML = `
+    <h4>${data.icon} ${data.label}</h4>
+    <p>${data.detail}</p>
+    <div class="wf-tags">${data.tags.map(t => `<span class="wf-tag-item">${t}</span>`).join('')}</div>
+  `;
+  panel.classList.add('visible');
+}
+
+function renderPrinciples() {
+  const grid = document.getElementById('principlesGrid');
+  grid.innerHTML = principlesData.map((p, i) => `
+    <div class="principle-card">
+      <div class="principle-num">${String(i + 1).padStart(2, '0')}</div>
+      <div class="principle-body">
+        <h4>${p.title}</h4>
+        <p>${p.desc}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCases() {
+  const grid = document.getElementById('casesGrid');
+  grid.innerHTML = casesData.map(c => `
+    <div class="case-card">
+      <div class="case-icon">${c.icon}</div>
+      <h4>${c.name}</h4>
+      <span class="case-focus ${c.focus}">${c.focusLabel}</span>
+      <div class="case-body">${c.body}</div>
+      <div class="case-pitfall">⚠ ${c.pitfall}</div>
+      <div class="case-takeaway">→ ${c.takeaway}</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================
+   Interactions
+   ============================================ */
+function toggleQuadrant(el) {
+  document.querySelectorAll('.q-cell').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function answerQuiz(quizId, btn, isCorrect) {
+  const card = document.getElementById(quizId);
+  const opts = card.querySelectorAll('.quiz-opt');
+  const exp = document.getElementById(quizId + '-exp');
+
+  // Disable all buttons
+  opts.forEach(o => { o.disabled = true; o.style.pointerEvents = 'none'; });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct answer
+    opts.forEach(o => {
+      if (o !== btn) o.classList.add('correct');
+    });
+  }
+  exp.classList.add('visible');
+}
+
+function switchDemo(type) {
+  document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.demo-content').forEach(c => c.classList.remove('visible'));
+
+  if (type === 'bad') {
+    document.querySelector('.demo-tab:first-child').classList.add('active');
+    document.getElementById('demo-bad').classList.add('visible');
+  } else {
+    document.querySelector('.demo-tab:last-child').classList.add('active');
+    document.getElementById('demo-good').classList.add('visible');
+  }
+}
+
+function analyzeScenario() {
+  const input = document.getElementById('analyzerInput').value.trim().toLowerCase();
+  const resultEl = document.getElementById('analyzerResult');
+
+  if (!input) {
+    resultEl.innerHTML = '请输入一个 AI 产品场景，例如"智能客服"、"知识库问答"、"AI 搜索"等。';
+    resultEl.classList.add('visible');
+    return;
+  }
+
+  let bestMatch = null;
+  let bestScore = 0;
+
+  scenarioKB.forEach(s => {
+    let score = 0;
+    s.keywords.forEach(k => {
+      if (input.includes(k)) score += 2;
+    });
+    if (score > bestScore) { bestScore = score; bestMatch = s; }
+  });
+
+  if (bestMatch && bestScore > 0) {
+    resultEl.innerHTML = bestMatch.result;
+  } else {
+    // Fallback heuristic
+    const peFocusWords = ['写', '翻译', '文案', '改写', '润色', '生成', '创作', '总结'];
+    const ceFocusWords = ['知识', '文档', '数据', '检索', '搜索', '记忆', '历史', '实时'];
+    let peScore = 0, ceScore = 0;
+    peFocusWords.forEach(w => { if (input.includes(w)) peScore++; });
+    ceFocusWords.forEach(w => { if (input.includes(w)) ceScore++; });
+
+    if (peScore > ceScore) {
+      resultEl.innerHTML = `<strong>偏向 Prompt Engineering</strong><br>从你描述的场景来看，核心挑战在于指令层的表达质量——角色设定、任务描述、约束条件和输出格式的精确度。<br><br>🎯 建议先用六要素框架写一版 System Prompt，配合 Few-shot 示例调教输出风格。`;
+    } else if (ceScore > peScore) {
+      resultEl.innerHTML = `<strong>偏向 Context Engineering</strong><br>从你描述的场景来看，核心挑战在于信息环境的组装——需要从外部知识库/数据库/记忆中获取信息注入 Context。<br><br>🎯 建议先评估需要注入哪些私有知识，设计 RAG 或 Tool Use 方案。`;
+    } else {
+      resultEl.innerHTML = `<strong>PE + CE 协同</strong><br>这个场景看起来需要两者配合：PE 保证指令质量和输出格式，CE 保证模型有正确的信息环境。<br><br>🎯 建议用四象限框架分析：这个场景的用户问题主要落在哪个象限？不同象限用不同策略。`;
+    }
+  }
+
+  resultEl.classList.add('visible');
+}
+
+/* ============================================
+   Particles
+   ============================================ */
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = Math.random() * 10 + 's';
+    p.style.background = ['#3b82f6', '#8b5cf6', '#06b6d4', '#10b981'][Math.floor(Math.random() * 4)];
+    p.style.width = p.style.height = (2 + Math.random() * 2) + 'px';
+    container.appendChild(p);
+  }
+}
+
+/* ============================================
+   Scroll: Nav highlight + Fade-in
+   ============================================ */
+function setupScrollObserver() {
+  // Fade-in observer
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const fadeObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        fadeObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  fadeEls.forEach(el => fadeObs.observe(el));
+
+  // Nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  const navObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-60px 0px -40% 0px' });
+
+  sections.forEach(s => navObs.observe(s));
+}
+
+/* ============================================
+   Init
+   ============================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderConcepts();
+  renderWorkflow();
+  renderPrinciples();
+  renderCases();
+  createParticles();
+  setupScrollObserver();
+});
+</script>
+
+
+
+</body></html>
